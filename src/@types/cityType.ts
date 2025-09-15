@@ -1,7 +1,7 @@
-export type CityType = {
+import type { CountryType } from "./countryType";
+
+export interface CityType extends CountryType {
   cityName: string;
-  country: string;
-  emoji: string;
   date: Date;
   notes: string;
   position: {
@@ -9,4 +9,4 @@ export type CityType = {
     lng: number;
   };
   id?: number;
-};
+}

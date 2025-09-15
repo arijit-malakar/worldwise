@@ -1,17 +1,19 @@
-import { createContext, useContext, useEffect, useReducer } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useReducer,
+} from "react";
 import type { CityType } from "../@types/cityType";
-import type { Action, State } from "../@types/reducerTypes";
+import type { CitiesAction, CitiesState } from "../@types/citiesReducerTypes";
 
 const BASE_URL = "http://localhost:8000";
 
-interface CitiesContextType {
-  cities: CityType[];
-  isLoading: boolean;
-  currentCity: CityType | null;
+interface CitiesContextType extends CitiesState {
   getCity: (id: string | undefined) => Promise<void>;
   createCity: (newCity: CityType) => Promise<void>;
   deleteCity: (id: number) => Promise<void>;
-  error: string;
 }
 
 const CitiesContext = createContext<CitiesContextType>({
@@ -24,14 +26,14 @@ const CitiesContext = createContext<CitiesContextType>({
   error: "",
 });
 
-const initialState: State = {
+const initialState: CitiesState = {
   cities: [],
   isLoading: false,
   currentCity: null,
   error: "",
 };
 
-const reducer = (state: State, action: Action): State => {
+const reducer = (state: CitiesState, action: CitiesAction): CitiesState => {
   switch (action.type) {
     case "loading":
       return { ...state, isLoading: true };
@@ -87,19 +89,22 @@ const CitiesProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
     fetchCities();
   }, []);
 
-  const getCity = async (id: string | undefined) => {
-    if (Number(id) === currentCity?.id) return;
+  const getCity = useCallback(
+    async (id: string | undefined) => {
+      if (Number(id) === currentCity?.id) return;
 
-    dispatch({ type: "loading" });
-    try {
-      const res = await fetch(`${BASE_URL}/cities/${id}`);
-      const data = await res.json();
+      dispatch({ type: "loading" });
+      try {
+        const res = await fetch(`${BASE_URL}/cities/${id}`);
+        const data = await res.json();
 
-      dispatch({ type: "city/loaded", payload: data });
-    } catch (err) {
-      dispatch({ type: "rejected", payload: "Error loading city" });
-    }
-  };
+        dispatch({ type: "city/loaded", payload: data });
+      } catch (err) {
+        dispatch({ type: "rejected", payload: "Error loading city" });
+      }
+    },
+    [currentCity?.id]
+  );
 
   const createCity = async (newCity: CityType) => {
     dispatch({ type: "loading" });
